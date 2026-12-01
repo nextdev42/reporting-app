@@ -23,11 +23,8 @@ const PORT = process.env.PORT || 3000;
 
 // PostgreSQL connection
 const pool = new Pool({
-  host: process.env.PGHOST,
-  database: process.env.PGDATABASE,
-  user: process.env.PGUSER,
-  password: process.env.PGPASSWORD,
-  port: 5432,
+  connectionString: process.env.DATABASE_URL,
+  connectionTimeoutMillis: 10000,
 });
 
 // ====== Ensure tables exist ======
