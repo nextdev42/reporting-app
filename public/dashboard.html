@@ -1,68 +1,89 @@
-<!-- dashboard.html -->
+
 <!DOCTYPE html>
 <html lang="sw">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashibodi ya Ripoti za Kliniki</title>
-<link rel="stylesheet" href="dashboard.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashibodi ya Ripoti za Kliniki</title>
+  <link rel="stylesheet" href="dashboard.css">
 </head>
 <body>
-<nav>
-  <h1>Dashibodi ya Ripoti za Kliniki</h1>
-  <div class="nav-actions">
-    <button id="toggleFormBtn">Ongeza Ripoti</button>
-    <button onclick="location.href='/logout'">Toka</button>
+
+  <nav>
+    <h1>Dashibodi ya Ripoti za Kliniki</h1>
+    <div class="nav-actions">
+      <button id="toggleFormBtn" type="button">+ Ongeza Ripoti</button>
+      <button type="button" onclick="location.href='/logout'">Toka</button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <div class="greeting" id="greeting">Habari...</div>
+
+    <!-- Create Report -->
+    <div class="form-section" id="reportFormSection" style="display:none;">
+      <h2>Ongeza Ripoti Mpya</h2>
+
+      <form id="reportForm" enctype="multipart/form-data">
+        <input
+          type="text"
+          name="title"
+          placeholder="Kichwa cha ripoti"
+          required
+        >
+
+        <textarea
+          name="description"
+          placeholder="Andika maelezo ya ripoti..."
+          required
+        ></textarea>
+
+        <input type="file" name="image" accept="image/*">
+
+        <button type="submit" class="submit-btn">Tuma Ripoti</button>
+      </form>
+
+      <p id="formStatus"></p>
+    </div>
+
+    <!-- Filters -->
+    <div class="form-section">
+      <h2 style="display:flex;align-items:center;justify-content:space-between;">
+        Chuja na Tafuta
+        <button id="toggleFilterBtn" type="button" style="padding:6px 10px;font-size:0.9rem;">
+          Onyesha
+        </button>
+      </h2>
+
+      <div id="filtersContent" style="display:none;">
+        <select id="clinicFilter">
+          <option value="">Onyesha Zote</option>
+          <option value="Kisiwani">Kisiwani</option>
+          <option value="Mikwambe">Mikwambe</option>
+          <option value="Jirambe">Jirambe</option>
+          <option value="Kibada">Kibada</option>
+        </select>
+
+        <input type="text" id="usernameFilter" placeholder="Tafuta jina la mtumiaji">
+        <input type="text" id="searchFilter" placeholder="Tafuta maneno (kichwa, maelezo, maoni)">
+
+        <label for="startDate">Kuanzia:</label>
+        <input type="date" id="startDate">
+
+        <label for="endDate">Hadi:</label>
+        <input type="date" id="endDate">
+      </div>
+    </div>
+
+    <!-- Reports -->
+    <div class="reports-section">
+      <h2>Ripoti Zilizowasilishwa</h2>
+      <div id="reports-container"></div>
+    </div>
+
   </div>
-</nav>
 
-<div class="container">
-  <div class="greeting" id="greeting">Habari...</div>
-
-  <div class="form-section" id="reportFormSection" style="display:none;">
-    <h2>Ongeza Ripoti</h2>
-    <form id="reportForm">
-      <input type="text" name="title" placeholder="Kichwa" required>
-      <textarea name="description" placeholder="Maelezo" required></textarea>
-      <input type="file" name="image" accept="image/*">
-      <button type="submit" class="submit-btn">Tuma Ripoti</button>
-    </form>
-    <p id="formStatus"></p>
-  </div>
-
-<div class="form-section">
-  <h2 style="display:flex;align-items:center;justify-content:space-between;">
-     Chuja na Tafuta
-     <button id="toggleFilterBtn" style="padding:6px 10px;font-size:0.9rem;">Onyesha</button>
-  </h2>
-
-  <div id="filtersContent" style="display:none;">
-    <select id="clinicFilter">
-      <option value="">Onyesha Zote</option>
-      <option value="Kisiwani">Kisiwani</option>
-      <option value="Mikwambe">Mikwambe</option>
-      <option value="Jirambe">Jirambe</option>
-      <option value="Kibada">Kibada</option>
-    </select>
-    <input type="text" id="usernameFilter" placeholder="Tafuta jina la mtumiaji">
-    <input type="text" id="searchFilter" placeholder="Tafuta maneno (kichwa, maelezo, maoni)">
-
-    <label for="startDate">Kuanzia:</label>
-    <input type="date" id="startDate">
-    <label for="endDate">Hadi:</label>
-    <input type="date" id="endDate">
-  </div>
-</div>
-
-
-
-
-  <div class="reports-section">
-    <h2>Ripoti Zilizowasilishwa</h2>
-    <div id="reportsContainer"></div>
-  </div>
-</div>
-
-<script src="dashboard.js"></script>
+  <script src="dashboard.js"></script>
 </body>
-  </html>
+</html>
