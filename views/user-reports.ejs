@@ -421,6 +421,70 @@
             max-width: 300px;
             display: block;
         }
+       /* Create post section */
+.create-post-section {
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.create-post-btn {
+    background: #1877f2;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.create-post-btn:hover {
+    background: #166fe5;
+}
+
+.create-post-form {
+    display: none;
+    margin-top: 20px;
+}
+
+.create-post-form input,
+.create-post-form textarea {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.create-post-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.create-post-submit {
+    background: #1877f2;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.create-post-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#createPostStatus {
+    margin-top: 10px;
+    font-size: 14px;
+}
     </style>
 </head>
 <body>
@@ -435,7 +499,54 @@
                 <button class="logout-btn" id="logoutBtn">Logout</button>
             </div>
         </div>
-        
+
+       <!-- Create Post Section -->
+<div class="create-post-section">
+
+    <button
+        type="button"
+        class="create-post-btn"
+        id="toggleCreatePost">
+        + Create Post
+    </button>
+
+    <form
+        id="createPostForm"
+        class="create-post-form"
+        enctype="multipart/form-data">
+
+        <h3 style="margin-bottom:15px;">Create a New Post</h3>
+
+        <input
+            type="text"
+            name="title"
+            placeholder="Enter post title"
+            required>
+
+        <textarea
+            name="description"
+            placeholder="What's on your mind?"
+            required></textarea>
+
+        <label for="postImage">Attach an image (optional)</label>
+
+        <input
+            type="file"
+            id="postImage"
+            name="image"
+            accept="image/*">
+
+        <button
+            type="submit"
+            class="create-post-submit"
+            id="publishPostBtn">
+            Publish Post
+        </button>
+
+        <p id="createPostStatus"></p>
+
+    </form>
+</div>
         <div class="filter-buttons">
             <button class="filter-btn active" id="allPostsBtn">All Posts</button>
             <button class="filter-btn" id="myPostsBtn">My Posts</button>
@@ -1321,6 +1432,92 @@
             commentStat.textContent = currentCount + 1;
         }
     }
+// ==========================================
+// CREATE POST FUNCTIONALITY
+// ==========================================
+
+const toggleCreatePost = document.getElementById('toggleCreatePost');
+const createPostForm = document.getElementById('createPostForm');
+const createPostStatus = document.getElementById('createPostStatus');
+const publishPostBtn = document.getElementById('publishPostBtn');
+
+// Show and hide the create post form
+toggleCreatePost.addEventListener('click', () => {
+    const isHidden = getComputedStyle(createPostForm).display === 'none';
+
+    createPostForm.style.display = isHidden ? 'block' : 'none';
+
+    toggleCreatePost.textContent = isHidden
+        ? '− Close Form'
+        : '+ Create Post';
+});
+
+// Submit a new post
+createPostForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const formData = new FormData(createPostForm);
+
+    const title = formData.get('title').trim();
+    const description = formData.get('description').trim();
+
+    if (!title || !description) {
+        createPostStatus.textContent = 'Please enter a title and description.';
+        createPostStatus.style.color = 'red';
+        return;
+    }
+
+    publishPostBtn.disabled = true;
+    publishPostBtn.textContent = 'Publishing...';
+
+    createPostStatus.textContent = 'Please wait...';
+    createPostStatus.style.color = '#65676b';
+
+    try {
+        const response = await fetch('/submit', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include'
+        });
+
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(errorText || 'Unable to publish post.');
+        }
+
+        const result = await response.json();
+
+        debugLog('Post published successfully', result);
+
+        createPostStatus.textContent = 'Post published successfully!';
+        createPostStatus.style.color = 'green';
+
+        createPostForm.reset();
+
+        // Close the form after successful submission
+        createPostForm.style.display = 'none';
+        toggleCreatePost.textContent = '+ Create Post';
+
+        // Refresh the feed
+        showOnlyMyPosts = false;
+        allPostsBtn.classList.add('active');
+        myPostsBtn.classList.remove('active');
+
+        await loadPosts();
+
+    } catch (error) {
+        console.error('Error publishing post:', error);
+
+        createPostStatus.textContent =
+            'Failed to publish post: ' + error.message;
+
+        createPostStatus.style.color = 'red';
+
+    } finally {
+        publishPostBtn.disabled = false;
+        publishPostBtn.textContent = 'Publish Post';
+    }
+});
 </script>
 </body>
 </html>
